@@ -89,6 +89,17 @@ body.nexora-light-mode{--bg:#edf1f8;--surface:#fff;--surface2:#f3f5fb;--surface3
 .daily-quest:before{content:"✦";position:absolute;left:18px;top:12px;font-size:42px;color:#8b6cff22;animation:questFloat 4s ease-in-out infinite}
 .quest-left{max-width:650px}.quest-kicker{font-size:11px;font-weight:800;letter-spacing:1.4px;color:#b58aff}.daily-quest h2{font-size:clamp(18px,2.5vw,25px);margin:9px 0}.daily-quest p{font-size:12px;line-height:1.9;color:var(--muted);margin:0 0 10px}.quest-reward{font-size:11px;color:var(--muted)}.quest-reward b{color:#f2c45c;margin-right:6px}.quest-actions{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:150px}.quest-status{font-size:10px;color:var(--muted);text-align:center}.daily-quest.completed{border-color:#32d6a077;background:radial-gradient(circle at 90% 0%,#32d6a022,transparent 45%),var(--card)}.daily-quest.completed .quest-kicker{color:#32d6a0}@keyframes questFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-7px) rotate(12deg)}}
 @media(max-width:650px){.daily-quest{align-items:stretch;flex-direction:column;padding:17px}.quest-actions{align-items:stretch}.quest-actions .btn{width:100%}}
+/* NOVIX social OAuth sign-in buttons */
+.social-auth-separator{display:flex;align-items:center;gap:12px;margin:18px 0 13px;color:var(--muted,#9ca3af);font-size:12px}
+.social-auth-separator:before,.social-auth-separator:after{content:"";height:1px;flex:1;background:var(--border,#30384a)}
+.social-auth-buttons{display:grid;grid-template-columns:1fr;gap:10px}
+.social-auth-btn{width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:12px;border:1px solid var(--border,#30384a);border-radius:12px;background:var(--card,#151a2b);color:var(--text,#f5f7fb);font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:transform .15s,border-color .15s}
+.social-auth-btn:hover{transform:translateY(-1px);border-color:#8b7cff}
+.social-auth-icon{width:24px;height:24px;display:grid;place-items:center;border-radius:50%;font-family:Arial,sans-serif;font-size:17px;font-weight:900;background:#fff;color:#4285f4}
+.facebook-auth .social-auth-icon{background:#1877f2;color:#fff;font-size:20px}
+.social-auth-btn:disabled{opacity:.6;cursor:wait;transform:none}
+
+
 </style></head>
 <body>
 <section id="authScreen" class="auth">
@@ -108,6 +119,11 @@ body.nexora-light-mode{--bg:#edf1f8;--surface:#fff;--surface2:#f3f5fb;--surface3
    <div class="field-wrap hidden" id="confirmWrap"><label>تأكيد كلمة المرور</label><input class="field" id="authConfirm" type="password" minlength="8" placeholder="أعد كتابة كلمة المرور"></div>
    <button class="btn primary auth-submit" id="authSubmit" type="submit">تسجيل الدخول ←</button><div class="auth-error" id="authError"></div>
   </form>
+  <div class="social-auth-separator"><span>أو سجّل الدخول باستخدام</span></div>
+  <div class="social-auth-buttons">
+   <button type="button" class="social-auth-btn google-auth" onclick="novixSocialLogin('google')"><span class="social-auth-icon">G</span><span>Continue with Google</span></button>
+   <button type="button" class="social-auth-btn facebook-auth" onclick="novixSocialLogin('facebook')"><span class="social-auth-icon">f</span><span>Continue with Facebook</span></button>
+  </div>
   <div class="auth-note">☁️ متصل بخادم Supabase السحابي: حساباتك وبياناتك ومشاركاتك محمية ومزامنة تلقائيًا عبر جميع أجهزتك.</div>
  </div></div>
 </section>
@@ -186,7 +202,7 @@ body.nexora-light-mode{--bg:#edf1f8;--surface:#fff;--surface2:#f3f5fb;--surface3
   </div>
   <div class="card" style="margin-top:13px"><h3>ابدأ في 3 خطوات</h3><ol style="font-size:12px;line-height:2.2;color:var(--muted);padding-right:22px"><li>اختار هدفك من البطاقات السابقة.</li><li>نفّذ درسًا أو مهمة أو تحديًا واحدًا.</li><li>راجع تقدمك في الإنجازات واحفظ نسخة احتياطية من بياناتك من وقت لآخر.</li></ol><div class="academy-actions"><button class="btn primary" onclick="go('learn')">ابدأ التعلم</button><button class="btn secondary" onclick="go('work')">خطط لمشروعك</button><button class="btn secondary" onclick="go('explore')">استكشف كل الأقسام</button></div></div>
  </section>
- <section class="page" id="page-ai"><div class="page-title"><div><h1>NOVIX AI ✧</h1><p>مساحة ذكية لمساعدتك على التفكير والتعلّم والإبداع.</p></div><span class="tag">✨ LIVE GEMINI AI</span></div><div class="notice" id="aiStatusNotice">☁️ متصل بخادم NOVIX AI السحابي عبر Supabase Edge Function لحماية مفتاح الـ API وحفظ سجل محادثاتك تلقائيًا.</div><div class="pill-row"><button class="pill-btn" onclick="askQuickAI('اشرح لي HTML وCSS وJavaScript')">اشرح تطوير الويب</button><button class="pill-btn" onclick="askQuickAI('ازاي أبدأ في الأمن السيبراني؟')">ابدأ الأمن السيبراني</button><button class="pill-btn" onclick="askQuickAI('ساعدني أنظم مشروعي')">نظّم مشروعي</button><button class="pill-btn" onclick="clearAIChat()">مسح المحادثة</button></div><div class="card chatbox"><div class="chat-messages" id="chatMessages"><div class="msg ai">أهلًا بك في NOVIX AI! 👋<br>اكتب سؤالك عن البرمجة أو الأمن السيبراني أو إدارة المشروعات. المساعد المحلي يقدّم إرشادات أساسية دون اتصال خارجي.</div></div><div class="chat-input"><input class="field" id="chatInput" placeholder="اكتب رسالتك هنا..." style="margin:0"><button class="btn primary" onclick="sendChat()">إرسال</button></div></div></section>
+ <section class="page" id="page-ai"><div class="page-title"><div><h1>NOVIX AI ✧</h1><p>مساحة ذكية لمساعدتك على التفكير والتعلّم والإبداع.</p></div><span class="tag">✨ LIVE GEMINI AI</span></div><div class="notice" id="aiStatusNotice">☁️ NOVIX AI متصل عبر Supabase Edge Function. سجّل الدخول لإرسال الرسائل وحفظها في حسابك.</div><div class="field-wrap" style="max-width:330px;margin:12px 0"><label for="aiModeSelect">وضع المساعد</label><select class="field" id="aiModeSelect"><option value="general">مساعد عام</option><option value="code">خبير برمجة</option><option value="writer">كتابة وصياغة</option><option value="research">بحث وتحليل</option><option value="tutor">مدرس وشرح</option><option value="business">أعمال ومشروعات</option><option value="creative">إبداع وأفكار</option></select></div><div class="pill-row"><button class="pill-btn" onclick="askQuickAI('اشرح لي HTML وCSS وJavaScript')">اشرح تطوير الويب</button><button class="pill-btn" onclick="askQuickAI('ازاي أبدأ في الأمن السيبراني؟')">ابدأ الأمن السيبراني</button><button class="pill-btn" onclick="askQuickAI('ساعدني أنظم مشروعي')">نظّم مشروعي</button><button class="pill-btn" onclick="clearAIChat()">مسح المحادثة</button></div><div class="card chatbox"><div class="chat-messages" id="chatMessages"><div class="msg ai">أهلًا بك في NOVIX AI! 👋<br>اكتب سؤالك عن البرمجة أو الأمن السيبراني أو إدارة المشروعات. المساعد المحلي يقدّم إرشادات أساسية دون اتصال خارجي.</div></div><div class="chat-input"><input class="field" id="chatInput" placeholder="اكتب رسالتك هنا..." style="margin:0"><button class="btn primary" onclick="sendChat()">إرسال</button></div></div></section>
  <section class="page" id="page-learn">
  <div class="page-title"><div><h1>NOVIX LEARN</h1><p>اختار لغة البرمجة اللي عايز تتعلمها، وابدأ من الصفر خطوة بخطوة.</p></div><span class="tag">11 LANGUAGE ACADEMIES</span></div>
  <div class="notice" style="margin-bottom:15px">كل لغة لها شرح للمبتدئين، دروس مرتبة، محرر تكتب فيه الكود، تحديات عملية، تلميحات ومثال محلول. لا ينتقل الدرس التالي إلا بعد اجتياز التحدي.</div>
@@ -388,6 +404,15 @@ const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{retur
 function setAuthMode(mode){authMode=mode;$('loginTab').classList.toggle('active',mode==='login');$('registerTab').classList.toggle('active',mode==='register');$('nameWrap').classList.toggle('hidden',mode!=='register');$('confirmWrap').classList.toggle('hidden',mode!=='register');$('authTitle').textContent=mode==='login'?'مرحبًا بعودتك':'أنشئ حسابك';$('authSubtitle').textContent=mode==='login'?'سجّل الدخول لمتابعة رحلتك داخل NOVIX.':'ابدأ رحلتك الرقمية وأنشئ مساحتك الخاصة. حسابك يُدار عبر Supabase ويمكن مزامنة بيانات المنصة سحابيًا.';$('authSubmit').textContent=mode==='login'?'تسجيل الدخول ←':'إنشاء الحساب ←';$('authError').textContent='';$('authPassword').autocomplete=mode==='login'?'current-password':'new-password'}
 $('loginTab').addEventListener('click',()=>setAuthMode('login'));
 $('registerTab').addEventListener('click',()=>setAuthMode('register'));
+async function novixSocialLogin(provider){
+ const err=$('authError');err.textContent='';
+ if(!window.nexoraSupabase){err.textContent='تعذر تحميل خدمة تسجيل الدخول. تحقق من اتصال الإنترنت.';return}
+ if(provider!=='google'&&provider!=='facebook'){err.textContent='طريقة تسجيل الدخول غير مدعومة.';return}
+ const buttons=document.querySelectorAll('.social-auth-btn');buttons.forEach(b=>b.disabled=true);
+ try{const {error}=await window.nexoraSupabase.auth.signInWithOAuth({provider,options:{redirectTo:window.location.href}});if(error)throw error}
+ catch(ex){console.error('NOVIX social auth:',ex);err.textContent='تعذر بدء تسجيل الدخول: '+(ex.message||'راجع إعدادات مزود الخدمة في Supabase.')}
+ finally{buttons.forEach(b=>b.disabled=false)}
+}
 async function handleAuth(e){e.preventDefault();const err=$('authError');err.textContent='';try{if(!window.nexoraSupabase){err.textContent='تعذر تحميل خدمة تسجيل الدخول. تحقق من اتصال الإنترنت ثم أعد المحاولة.';return}let email=$('authEmail').value.trim().toLowerCase(),pass=$('authPassword').value;if(!email||!pass){err.textContent='اكتب البريد الإلكتروني وكلمة المرور.';return}if(authMode==='register'){let name=$('authName').value.trim();if(name.length<2){err.textContent='اكتب اسمًا صحيحًا.';return}if(pass.length<8){err.textContent='كلمة المرور يجب ألا تقل عن 8 أحرف.';return}if(pass!==$('authConfirm').value){err.textContent='كلمتا المرور غير متطابقتين.';return}const {data,error}=await window.nexoraSupabase.auth.signUp({email,password:pass,options:{data:{full_name:name}}});if(error)throw error;if(data.session){await nexoraSyncAuthUser(data.user);toast('تم إنشاء حسابك على NOVIX بنجاح')}else{err.textContent='تم إرسال رسالة تأكيد إلى بريدك. أكّد البريد ثم سجّل الدخول.';toast('تحقق من بريدك الإلكتروني')}}else{const {data,error}=await window.nexoraSupabase.auth.signInWithPassword({email,password:pass});if(error)throw error;await nexoraSyncAuthUser(data.user);toast('أهلًا بعودتك إلى NOVIX')}}catch(ex){console.error('NOVIX Supabase auth:',ex);err.textContent=ex.message||'تعذر تسجيل الدخول. تأكد من بياناتك وإعدادات Supabase.'}}
 function enterApp(){if(!currentUser||!currentUser.email){$('authError').textContent='بيانات الحساب غير مكتملة. سجّل الدخول من جديد.';return}$('authScreen').classList.add('hidden');$('appScreen').classList.remove('hidden');document.querySelectorAll('.user-name').forEach(x=>x.textContent=currentUser.name||'مستخدم');document.querySelectorAll('.user-initial').forEach(x=>x.textContent=(currentUser.name||'N').trim().charAt(0).toUpperCase());
  try{hydrateProfile()}catch(ex){console.error('profile init',ex)}try{loadSettings()}catch(ex){console.error('settings init',ex)}if($('profileName'))$('profileName').value=currentUser.name||'';if($('profileBio'))$('profileBio').value=read(userKey('bio'),'');
@@ -401,11 +426,11 @@ function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','
 function localAssistantReply(message){let q=message.toLowerCase();if(/html|css|javascript|تطوير الويب|برمجة|كود/.test(q))return 'تطوير الويب بيتكوّن من 3 أجزاء: HTML لبناء هيكل الصفحة، CSS لتنسيق الألوان والتخطيط، وJavaScript لإضافة التفاعل. ابدأ من Learn ← أساسيات تطوير الويب، واكتب الكود في المحرر ثم افحصه. لو واجهتك مشكلة استخدم أزرار التلميح والمثال المحلول.';if(/امن|سيبر|cyber|شبك|linux|اختراق/.test(q))return 'الأمن السيبراني هو حماية الأجهزة والشبكات والبيانات. ابدأ بمفاهيم السرية والسلامة والتوافر، ثم الشبكات وLinux وكلمات المرور والتصيد والاستجابة للحوادث. نفّذ التجارب على أجهزتك أو بيئات تدريب مصرح بها فقط.';if(/مشروع|مهام|وقت|تنظيم/.test(q))return 'حوّل فكرتك إلى نتيجة واضحة، ثم قسّمها إلى مهام صغيرة وحدد أولوية وموعدًا لكل مهمة. افتح NOVIX WORK وأضف المهام وتابع إنجازها.';if(/json|كلمه مرور|password|لون|ادوات|tools/.test(q))return 'افتح NOVIX TOOLS لاستخدام عداد الكلمات، مولّد كلمات المرور، منسق JSON، منتقي الألوان، محول النصوص، ومولد UUID. كل الأدوات تعمل محليًا في المتصفح.';if(/مجتمع|مشاركة|تعليق/.test(q))return 'افتح COMMUNITY وانشر فكرة أو تحديثًا عن مشروعك. يمكنك الإعجاب والتعليق على المشاركات وإدارة مشاركاتك من نفس المتصفح.';return 'أنا مساعد NOVIX المحلي. أقدر أوجّهك لأقسام المنصة وأشرح أساسيات البرمجة والأمن السيبراني وتنظيم المشروعات والأدوات. هذه نسخة تعمل دون خادم ذكاء اصطناعي، لذلك إجاباتي محدودة وليست نموذجًا توليديًا متصلًا.'}
 let aiChatHistory=[],aiBusy=false;
 function appendChat(role,text){let el=document.createElement('div');el.className='msg '+role;el.textContent=text;$('chatMessages').append(el);$('chatMessages').scrollTop=$('chatMessages').scrollHeight;return el}
-async function loadCloudAIChat(){if(!window.nexoraSupabase||!currentUser?.authId)return;try{const {data,error}=await window.nexoraSupabase.from('novix_ai_messages').select('role,body,created_at').eq('user_id',currentUser.authId).order('created_at',{ascending:true}).limit(40);if(error)throw error;if(data&&data.length){aiChatHistory=data.map(m=>({role:m.role,text:m.body}));$('chatMessages').innerHTML='';aiChatHistory.forEach(m=>appendChat(m.role,m.text))}}catch(e){console.warn('NOVIX AI history load:',e)}}
-async function saveCloudAIMessage(role,text){if(!window.nexoraSupabase||!currentUser?.authId)return;try{await window.nexoraSupabase.from('novix_ai_messages').insert({user_id:currentUser.authId,role,body:String(text||'').slice(0,8000)})}catch(e){console.warn('NOVIX AI save:',e)}}
-async function sendChat(){let v=$('chatInput').value.trim();if(!v||aiBusy)return;aiBusy=true;$('chatInput').value='';appendChat('user',v);aiChatHistory.push({role:'user',text:v});saveCloudAIMessage('user',v);let thinking=appendChat('ai','⏳ جاري التفكير...');try{if(!window.nexoraSupabase||!currentUser?.authId)throw new Error('سجّل الدخول أولًا لاستخدام NOVIX AI.');const {data:sessData}=await window.nexoraSupabase.auth.getSession();const token=sessData?.session?.access_token;if(!token)throw new Error('الجلسة غير متاحة. أعد تسجيل الدخول.');const res=await fetch(NOVIX_SUPABASE_URL+'/functions/v1/novix-ai',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,'apikey':NOVIX_SUPABASE_KEY},body:JSON.stringify({message:v,history:aiChatHistory.slice(-10)})});const payload=await res.json().catch(()=>({}));if(!res.ok||!payload.reply)throw new Error('HTTP '+res.status+': '+(payload.error||payload.message||payload.msg||'رد غير متوقع'));thinking.textContent=payload.reply;aiChatHistory.push({role:'ai',text:payload.reply});saveCloudAIMessage('ai',payload.reply);if($('aiStatusNotice'))$('aiStatusNotice').textContent='✨ متصل مباشرة بنموذج Gemini عبر خادم NOVIX السحابي.'}catch(e){console.warn('NOVIX AI edge fallback:',e);const fb=localAssistantReply(v)+'\n\n(ملاحظة: لتفعيل الردود الذكية الكاملة، تأكد من نشر دالة novix-ai في Supabase وإضافة GEMINI_API_KEY في Secrets.)';thinking.textContent=fb;aiChatHistory.push({role:'ai',text:fb});if($('aiStatusNotice'))$('aiStatusNotice').textContent='⚠️ تعذر الوصول لدالة novix-ai؛ يعمل الوضع الإرشادي مؤقتًا ('+(e.message||'')+')'}finally{aiBusy=false;$('chatMessages').scrollTop=$('chatMessages').scrollHeight}}
+let aiConversationId=null;async function loadCloudAIChat(){if(!window.nexoraSupabase||!currentUser?.authId)return;try{const {data:convs,error:convErr}=await window.nexoraSupabase.from('novix_ai_conversations').select('id,title').eq('user_id',currentUser.authId).order('updated_at',{ascending:false}).limit(1);if(convErr)throw convErr;if(!convs?.length){aiConversationId=null;return}aiConversationId=convs[0].id;const {data,error}=await window.nexoraSupabase.from('novix_ai_messages').select('role,body,created_at').eq('user_id',currentUser.authId).eq('conversation_id',aiConversationId).order('created_at',{ascending:true}).limit(40);if(error)throw error;$('chatMessages').innerHTML='';aiChatHistory=(data||[]).map(m=>({role:m.role==='assistant'?'ai':m.role,text:m.body}));aiChatHistory.forEach(m=>appendChat(m.role,m.text));if($('aiStatusNotice'))$('aiStatusNotice').textContent='☁️ تم تحميل آخر محادثة محفوظة في حسابك.'}catch(e){console.warn('NOVIX AI history load:',e);if($('aiStatusNotice'))$('aiStatusNotice').textContent='تعذر تحميل سجل NOVIX AI: '+(e.message||'')}}
+function saveCloudAIMessage(role,text){/* الرسائل تحفظ من Edge Function فقط لمنع التكرار */}
+async function sendChat(){let v=$('chatInput').value.trim();if(!v||aiBusy)return;aiBusy=true;$('chatInput').value='';appendChat('user',v);aiChatHistory.push({role:'user',text:v});let thinking=appendChat('ai','⏳ جاري التفكير...');try{if(!window.nexoraSupabase||!currentUser?.authId)throw new Error('سجّل الدخول أولًا لاستخدام NOVIX AI.');const {data:sessData}=await window.nexoraSupabase.auth.getSession();const token=sessData?.session?.access_token;if(!token)throw new Error('الجلسة غير متاحة. أعد تسجيل الدخول.');const mode=$('aiModeSelect')?.value||'general';const res=await fetch(NOVIX_SUPABASE_URL+'/functions/v1/novix-ai',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,'apikey':NOVIX_SUPABASE_KEY},body:JSON.stringify({message:v,mode,conversation_id:aiConversationId})});const payload=await res.json().catch(()=>({}));if(!res.ok||!payload.reply)throw new Error('HTTP '+res.status+': '+(payload.error||payload.details||payload.message||'رد غير متوقع'));aiConversationId=payload.conversation_id||aiConversationId;thinking.textContent=payload.reply;aiChatHistory.push({role:'ai',text:payload.reply});if($('aiStatusNotice'))$('aiStatusNotice').textContent='✨ Gemini متصل عبر Supabase. الرسائل محفوظة في محادثتك السحابية.'}catch(e){console.warn('NOVIX AI edge error:',e);thinking.textContent='تعذر إكمال الطلب من الخادم: '+(e.message||'خطأ غير معروف')+'\n\nراجع نشر Function novix-ai وإعداد GEMINI_API_KEY ثم أعد المحاولة.';if($('aiStatusNotice'))$('aiStatusNotice').textContent='⚠️ فشل الاتصال بالـ Backend: '+(e.message||'')}finally{aiBusy=false;$('chatMessages').scrollTop=$('chatMessages').scrollHeight}}
 function askQuickAI(v){$('chatInput').value=v;sendChat()}
-async function clearAIChat(){aiChatHistory=[];$('chatMessages').innerHTML='';appendChat('ai','بدأنا محادثة جديدة. اسألني عن البرمجة أو الأمن السيبراني أو أدوات NOVIX.');if(window.nexoraSupabase&&currentUser?.authId){try{await window.nexoraSupabase.from('novix_ai_messages').delete().eq('user_id',currentUser.authId)}catch(e){console.warn(e)}}}
+async function clearAIChat(){aiChatHistory=[];aiConversationId=null;$('chatMessages').innerHTML='';appendChat('ai','بدأنا محادثة جديدة. الرسائل السابقة تظل محفوظة في حسابك.');$('chatInput')?.focus()}
 $('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat()}});
 function filterCourses(cat,btn){document.querySelectorAll('#page-learn .tabs button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');document.querySelectorAll('.course').forEach(c=>c.style.display=(cat==='all'||c.dataset.cat===cat)?'':'none')}
 let communityFilter='all',communityBusy=false;
@@ -972,8 +997,7 @@ codeTracks.css.lessons = [
     ],
     "task": "اجعل جميع الفقرات لونها رماديًا.",
     "starter": "p { color: gray; }",
-    "checks": [
-      {
+    "checks": [      {
         "re": "box-sizing\\s*:\\s*border-box",
         "msg": "اكتب محدد p وداخله color."
       }
@@ -1972,8 +1996,7 @@ codeTracks.css.lessons = [
 
 // C++ curriculum: full original course from setup and fundamentals to modern C++, STL, OOP, memory safety and projects.
 codeTracks.cpp = {name:'C++',icon:'⚙️',color:'#659ad2',lessons:[
-  {
-    "title": "مقدمة C++ واستخداماتها",
+  {    "title": "مقدمة C++ واستخداماتها",
     "about": "C++ لغة عامة الأداء تُستخدم في البرمجيات والألعاب والأنظمة وغيرها. سنتعلم أساسياتها ثم أساليب C++ الحديثة.",
     "bullets": [
       "فهم دور اللغة والفرق بين اللغة والمترجم والمكتبات."
@@ -2972,8 +2995,7 @@ codeTracks.python = {name:'Python',icon:'🐍',color:'#e7c34a',lessons:[
       " قد يفشل التحويل إذا كتب المستخدم قيمة غير مناسبة."
     ],
     "task": "اقرأ عمر المستخدم كنص وحوله إلى int.",
-    "starter": "# اكتب الحل هنا\n",
-    "checks": [
+    "starter": "# اكتب الحل هنا\n",    "checks": [
       {
         "re": "print\\(|def\\s+|if\\s+|for\\s+|while\\s+|class\\s+|import\\s+|with\\s+|return",
         "msg": "راجع المطلوب في الدرس واكتب كود Python صحيحًا يطبق الفكرة ثم اختبره."
@@ -3972,8 +3994,7 @@ codeTracks.csharp = {name:'C#',icon:'♯',color:'#9b75d7',lessons:[
       "راجع أسماء الأنواع والكلمات المحجوزة وأخطاء الصياغة."
     ],
     "task": "طبّق موضوع «قراءة الإدخال من المستخدم» في مثال مستقل، ثم اشرح في تعليق داخل الكود كيف يعمل.",
-    "starter": "// اكتب الحل هنا\nusing System;\n\n",
-    "checks": [
+    "starter": "// اكتب الحل هنا\nusing System;\n\n",    "checks": [
       {
         "re": "using\\s+|class\\s+|static\\s+|Console\\.|if\\s*\\(|for\\s*\\(|while\\s*\\(|foreach|new\\s+|return|try|catch|List<|Task|async|await|record|interface|enum|LINQ|Where|Select",
         "msg": "اكتب كود C# يطبق موضوع الدرس، ثم شغله وراجع الأخطاء. تحقق من أن الحل يحقق المطلوب وليس مجرد وجود كلمة مفتاحية."
@@ -4972,8 +4993,7 @@ codeTracks.csharp = {name:'C#',icon:'♯',color:'#9b75d7',lessons:[
     "bullets": [
       "افهم الفكرة ومتى تستخدمها في برنامج حقيقي.",
       "اكتب مثالًا صغيرًا وشغّله ثم جرّب تغيير القيم.",
-      "راجع أسماء الأنواع والكلمات المحجوزة وأخطاء الصياغة."
-    ],
+      "راجع أسماء الأنواع والكلمات المحجوزة وأخطاء الصياغة."    ],
     "task": "طبّق موضوع «مشروع نهائي: تطبيق متكامل» في مثال مستقل، ثم اشرح في تعليق داخل الكود كيف يعمل.",
     "starter": "// اكتب الحل هنا\nusing System;\n\n",
     "checks": [
@@ -5972,8 +5992,7 @@ codeTracks.java = {name:'Java',icon:'☕',color:'#f18b68',lessons:[
       }
     ]
   },
-  {
-    "title": "Date وTime API",
+  {    "title": "Date وTime API",
     "about": "java.time يقدم LocalDate وLocalTime وLocalDateTime وDuration وPeriod.",
     "bullets": [
       "تجنب API التاريخ القديمة عند بدء مشاريع جديدة.",
@@ -6972,8 +6991,7 @@ codeTracks.c = {name:'C',icon:'🔧',color:'#8ab4f8',lessons:[
     "task": "اكتب swap تبدل قيمتين باستخدام pointers.",
     "starter": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nint main(void) {\n    /* اكتب الحل هنا */\n    return 0;\n}\n",
     "checks": [
-      {
-        "re": "#include|int\\s+main|printf\\s*\\(|scanf\\s*\\(|fgets\\s*\\(|if\\s*\\(|switch\\s*\\(|while\\s*\\(|for\\s*\\(|\\w+\\s*\\*\\s*\\w+|malloc\\s*\\(|calloc\\s*\\(|realloc\\s*\\(|free\\s*\\(|struct\\s+|typedef|enum\\s+|union\\s+|fopen\\s*\\(|fclose\\s*\\(|fread\\s*\\(|fwrite\\s*\\(|#define|#ifndef|strlen\\s*\\(|strcmp\\s*\\(|rand\\s*\\(|srand\\s*\\(|->|&&|\\|\\||return\\s+0",
+      {        "re": "#include|int\\s+main|printf\\s*\\(|scanf\\s*\\(|fgets\\s*\\(|if\\s*\\(|switch\\s*\\(|while\\s*\\(|for\\s*\\(|\\w+\\s*\\*\\s*\\w+|malloc\\s*\\(|calloc\\s*\\(|realloc\\s*\\(|free\\s*\\(|struct\\s+|typedef|enum\\s+|union\\s+|fopen\\s*\\(|fclose\\s*\\(|fread\\s*\\(|fwrite\\s*\\(|#define|#ifndef|strlen\\s*\\(|strcmp\\s*\\(|rand\\s*\\(|srand\\s*\\(|->|&&|\\|\\||return\\s+0",
         "msg": "اكتب برنامج C يطبق فكرة الدرس، ثم جرّب تشغيله مع مدخلات مختلفة، وراجع التحذيرات والأخطاء وحدود الذاكرة."
       }
     ]
@@ -7972,8 +7990,7 @@ codeTracks.php = {name:'PHP',icon:'🐘',color:'#8892bf',lessons:[
     "about": "الدالة تنظم المنطق ويمكنها استقبال معاملات وإرجاع نتيجة.",
     "bullets": [
       "استخدم أسماء واضحة وقلل التكرار.",
-      "نفّذ مثالًا بنفسك ثم غيّر القيم وراقب النتائج.",
-      "راجع الأخطاء الشائعة وتأكد من فهم سبب كل خطوة."
+      "نفّذ مثالًا بنفسك ثم غيّر القيم وراقب النتائج.",      "راجع الأخطاء الشائعة وتأكد من فهم سبب كل خطوة."
     ],
     "task": "اكتب دالة تحسب السعر بعد الخصم.",
     "starter": "<?php\n// اكتب الحل هنا\n",
@@ -8972,8 +8989,7 @@ codeTracks.js.lessons = [
       }
     ]
   },
-  {
-    "title": "المنطق والقيم Truthy/Falsy",
+  {    "title": "المنطق والقيم Truthy/Falsy",
     "about": "&& و|| و! تساعد في بناء شروط مركبة. القيم مثل false و0 و'' وnull وundefined وNaN تُعد falsy، بينما أغلب القيم الأخرى truthy.",
     "bullets": [
       "&& و|| قد يعيدان إحدى القيم وليس Boolean فقط",
@@ -9972,8 +9988,7 @@ function importNexoraData(e){let file=e.target.files?.[0];if(!file)return;let r=
 function clearNexoraData(){let prefs=read(userKey('settings'),defaultSettings());if(prefs.confirmDelete!==false&&!confirm('تأكيد مسح مهامك ومشاركاتك وتقدم الدروس والإعدادات المحلية؟ لا يمكن التراجع.'))return;let prefix='nexora_',suffix='_'+currentUser.email,keys=[];for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k&&k.startsWith(prefix)&&k.endsWith(suffix))keys.push(k)}keys.forEach(k=>localStorage.removeItem(k));tasks=[];loadTasks();renderPosts();renderAcademy();if(window.nexoraSupabase&&currentUser?.authId){window.nexoraSupabase.from('nexora_user_data').upsert({user_id:currentUser.authId,data:{},updated_at:new Date().toISOString()},{onConflict:'user_id'}).then(()=>{}).catch(console.error)}toast('تم مسح بيانات الحساب')}
 
 
-// NOVIX expanded local features: Playground, challenges, notes, projects, XP, certificates, notifications and admin preview.
-// NOVIX Notifications Backend: cloud table with local fallback
+// NOVIX expanded local features: Playground, challenges, notes, projects, XP, certificates, notifications and admin preview.// NOVIX Notifications Backend: cloud table with local fallback
 async function loadCloudNotifications(){
  if(!window.nexoraSupabase||!currentUser?.authId)return;
  try{
