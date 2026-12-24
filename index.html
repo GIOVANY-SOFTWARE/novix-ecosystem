@@ -9878,7 +9878,7 @@ function openLanguageAcademy(id){
   if(!codeTracks || !codeTracks[id]){toast('اللغة غير متاحة حاليًا.');return}
   const overlay=$('webAcademy');
   if(!overlay){toast('نافذة الأكاديمية غير موجودة في الصفحة.');return}
-  academyTrack=id;academyLesson=0;academyHintStep=0;
+  academyTrack=id;academyLesson=-1;academyPracticeStarted=false;academyHintStep=0;
   $('academyMainTitle').textContent='أكاديمية '+codeTracks[id].name;
   renderAcademy();
   overlay.classList.add('show');
@@ -9895,34 +9895,17 @@ function backToLanguages(){closeWebAcademy();go('learn');window.scrollTo({top:0,
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('webAcademy')?.classList.contains('show'))closeWebAcademy()});
 $('webAcademy')?.addEventListener('click',function(e){if(e.target===this)closeWebAcademy()});
 function renderAcademy(){
- const t=codeTracks[academyTrack],done=academyDone(academyTrack);
- $('academyLessonHeading').textContent='مراحل '+t.name;
- if(!t.lessons.length){
-  $('academyLessonList').innerHTML='';
-  $('academyExplain').innerHTML='<div style="padding:28px 12px;text-align:center"><div style="font-size:36px">📚</div><h3>منهج '+escapeHTML(t.name)+' قيد الإعداد</h3><p>تم حذف الدروس القديمة من جميع اللغات. سيتم إضافة المنهج الجديد هنا داخل NOVIX.</p></div>';
-  $('academyTask').textContent='سيتم إضافة التحديات العملية مع المنهج الجديد.';
-  $('academyLangTag').textContent=t.name;
-  $('academyCode').value='';$('academyCode').placeholder='سيظهر محرر الأكواد عند إضافة الدروس';
-  $('academyHelpPanel').hidden=true;$('academyFeedback').className='academy-feedback';$('academyFeedback').textContent='لا توجد دروس حاليًا في هذا المسار.';
-  $('academyNextBtn').textContent='لا توجد دروس';$('academyNextBtn').disabled=true;
-  $('academyPreview').srcdoc='<html><body style="font-family:Arial;background:#f7f9fc;color:#526078;padding:25px;text-align:center">المعاينة ستظهر عند إضافة الدروس</body></html>';
-  return;
- }
- $('academyCode').placeholder='اكتب الكود هنا';
- $('academyLessonList').innerHTML=t.lessons.map((l,i)=>{let unlocked=i===0||done.includes(i-1),passed=done.includes(i);return `<button class="academy-lesson ${i===academyLesson?'active':''} ${unlocked?'':'locked'}" type="button" ${unlocked?'':'disabled'} onclick="selectAcademyLesson(${i})"><span class="num">${passed?'✓':i+1}</span><span>${l.title}</span></button>`}).join('');
- const l=t.lessons[academyLesson];
- $('academyExplain').innerHTML=`<span class="tag">الدرس ${academyLesson+1} من ${t.lessons.length}</span><h3 style="margin-top:10px">${l.title}</h3><p>${l.about}</p><ul>${l.bullets.map(x=>`<li>${escapeHTML(x)}</li>`).join('')}</ul><div class="academy-deep"><h4>📖 خلينا نفهم الدرس بالتفصيل</h4><p>${escapeHTML(l.about)} ${l.bullets.join(' ')}</p><p><b>طريقة التفكير:</b> اقرأ المثال الموجود في «مثال محلول» وافهم كل جزء، ثم حاول كتابته بنفسك. لا تنتقل للدرس التالي قبل ما تفهم الفكرة وتنجح في التدريب.</p><p><b>هدف الدرس:</b> فهم المفهوم، معرفة استخدامه، ثم تطبيقه عمليًا.</p></div><button class="btn primary academy-start-practice" type="button" onclick="academyStartPractice()">✅ فهمت الشرح، افتح محرر التطبيق</button>`;
- $('academyTask').textContent='🎯 التحدي العملي: '+l.task;
- $('academyLangTag').textContent=t.name;
- $('academyCode').value=sessionStorage.getItem('nexora_editor_'+academyTrack+'_'+academyLesson)??'';$('academyPractice').style.display=academyPracticeStarted?'block':'none';
- $('academyHelpPanel').hidden=true;academyHintStep=0;$('academyFeedback').className='academy-feedback';$('academyFeedback').textContent='اكتب الحل بنفسك ثم اضغط «افحص إجابتي». لن تُفتح المرحلة التالية إلا بعد اجتياز كل المطلوب.';
- $('academyNextBtn').textContent=done.includes(academyLesson)?(academyLesson===t.lessons.length-1?'اكتملت اللغة 🎉':'الدرس التالي ✓'):'الدرس التالي 🔒';
- $('academyNextBtn').disabled=!done.includes(academyLesson);
- runAcademyCode();
+ const t=codeTracks[academyTrack],done=academyDone(academyTrack);$('academyLessonHeading').textContent='دروس '+t.name;
+ if(!t.lessons.length){$('academyLessonList').innerHTML='';$('academyExplain').innerHTML='<h3>المنهج قيد الإعداد</h3>';return}
+ if(academyLesson===-1){$('academyLessonList').innerHTML=t.lessons.map((l,i)=>{let u=i===0||done.includes(i-1),p=done.includes(i);return '<button class="academy-lesson '+(u?'':'locked')+'" type="button" '+(u?'':'disabled')+' onclick="selectAcademyLesson('+i+')"><span class="num">'+(p?'✓':i+1)+'</span><span>'+escapeHTML(l.title)+'</span></button>'}).join('');$('academyExplain').innerHTML='<div style="text-align:center;padding:25px"><h3>📚 منهج '+escapeHTML(t.name)+'</h3><p>اختار درس للبدء. الدروس التالية هتفتح بالتدريج بعد فهم الدرس وكتابة التطبيق.</p></div>';$('academyPractice').style.display='none';$('academyNextBtn').disabled=true;$('academyNextBtn').textContent='اختار درس';return}
+ const l=t.lessons[academyLesson];$('academyLessonList').innerHTML='<button class="academy-lesson active" onclick="academyBackToLessonList()">← كل دروس اللغة</button>';
+ $('academyExplain').innerHTML='<span class="tag">الدرس '+(academyLesson+1)+' من '+t.lessons.length+'</span><h3>'+escapeHTML(l.title)+'</h3><p>'+escapeHTML(l.about)+'</p><ul>'+l.bullets.map(x=>'<li>'+escapeHTML(x)+'</li>').join('')+'</ul><div class="academy-deep"><h4>📖 شرح الدرس</h4><p>'+escapeHTML(l.about)+'</p>'+l.bullets.map((x,i)=>'<p><b>النقطة '+(i+1)+':</b> '+escapeHTML(x)+'<br>اقرأها وفكر في مثال من عندك، وحاول تشرحها بكلامك.</p>').join('')+'<p><b>مهم:</b> لا تحفظ الكود فقط. افهم وظيفة كل جزء ومتى تستخدمه.</p></div><button class="btn primary" onclick="academyStartPractice()">فهمت الشرح، ابدأ التطبيق ✍️</button>';
+ $('academyTask').textContent='🎯 التطبيق: '+l.task;$('academyLangTag').textContent=t.name;$('academyCode').value=sessionStorage.getItem('nexora_editor_'+academyTrack+'_'+academyLesson)??'';$('academyPractice').style.display=academyPracticeStarted?'block':'none';$('academyHelpPanel').hidden=true;academyHintStep=0;$('academyFeedback').className='academy-feedback';$('academyFeedback').textContent='اكتب الكود بنفسك من الصفر، وبعدها افحص إجابتك.';$('academyNextBtn').textContent=done.includes(academyLesson)?'الدرس التالي ✓':'الدرس التالي 🔒';$('academyNextBtn').disabled=!done.includes(academyLesson);runAcademyCode();
 }
-function academyStartPractice(){academyPracticeStarted=true;$('academyPractice').style.display='block';$('academyCode').focus();toast('ابدأ التطبيق بنفسك ✍️')}
-function switchAcademyTrack(id){academyTrack=id;academyLesson=0;academyPracticeStarted=false;academyHintStep=0;$('academyMainTitle').textContent='أكاديمية '+codeTracks[id].name;renderAcademy()}
-function selectAcademyLesson(i){let d=academyDone(academyTrack);if(i>0&&!d.includes(i-1)){toast('اجتز التحدي السابق أولًا 🔒');return}academyLesson=i;academyPracticeStarted=false;academyHintStep=0;renderAcademy()}
+function academyBackToLessonList(){academyLesson=-1;academyPracticeStarted=false;renderAcademy()}
+function academyStartPractice(){academyPracticeStarted=true;$('academyPractice').style.display='block';$('academyCode').value='';$('academyCode').focus();toast('المحرر فاضي، اكتب الكود بنفسك ✍️')}
+function switchAcademyTrack(id){academyTrack=id;academyLesson=-1;academyPracticeStarted=false;academyHintStep=0;$('academyMainTitle').textContent='أكاديمية '+codeTracks[id].name;renderAcademy()}
+function selectAcademyLesson(i){let d=academyDone(academyTrack);if(i>0&&!d.includes(i-1)){toast('اجتز التطبيق السابق أولًا 🔒');return}academyLesson=i;academyPracticeStarted=false;renderAcademy()}
 function saveAcademyEditor(){sessionStorage.setItem('nexora_editor_'+academyTrack+'_'+academyLesson,$('academyCode').value)}
 function resetAcademyCode(){$('academyCode').value=codeTracks[academyTrack].lessons[academyLesson].starter;saveAcademyEditor();runAcademyCode()}
 function runAcademyCode(){
@@ -9939,15 +9922,12 @@ function runAcademyCode(){
  $('academyPreview').srcdoc=src;
 }
 function checkAcademyCode(){
- saveAcademyEditor();let code=$('academyCode').value,t=codeTracks[academyTrack],l=t.lessons[academyLesson],missing=l.checks.filter(c=>!c.re.test(code));
- const box=$('academyFeedback');
- if(missing.length){box.className='academy-feedback bad';box.innerHTML='لسه فيه حاجات ناقصة، ركز في الملاحظات دي:<br>'+missing.map(x=>'• '+escapeHTML(x.msg)).join('<br>')+'<br><strong>عدّل الكود وجرب تاني. أنت تقدر! 💪</strong>';return}
- let done=academyDone(academyTrack);if(!done.includes(academyLesson)){done.push(academyLesson);write(academyProgressKey(academyTrack),done)}
- updateHomeProgress();notifyNexora('إنجاز تعليمي جديد','أكملت درس '+l.title+' في '+t.name);renderAchievements();renderCertificates();
- box.className='academy-feedback good';box.textContent='ممتاز! إجابتك صحيحة واجتزت التحدي 🎉 تم فتح الدرس التالي. شغّل الكود وشوف النتيجة، ثم اضغط «الدرس التالي».';
- renderAcademy();$('academyFeedback').className='academy-feedback good';$('academyFeedback').textContent='ممتاز! إجابتك صحيحة واجتزت التحدي 🎉 تم فتح الدرس التالي. شغّل الكود وشوف النتيجة، ثم اضغط «الدرس التالي».';
+ saveAcademyEditor();let code=$('academyCode').value.trim(),t=codeTracks[academyTrack],l=t.lessons[academyLesson],missing=l.checks.filter(c=>!c.re.test(code)),box=$('academyFeedback');
+ if(!code){box.className='academy-feedback bad';box.textContent='المحرر فاضي! اكتب الكود بنفسك الأول.';return}
+ if(missing.length){box.className='academy-feedback bad';box.innerHTML='فيه حاجات ناقصة:<br>'+missing.map(x=>'• '+escapeHTML(x.msg)).join('<br>')+'<br>كمّل الكود بنفسك وجرب تاني.';return}
+ let done=academyDone(academyTrack);if(!done.includes(academyLesson)){done.push(academyLesson);write(academyProgressKey(academyTrack),done)}updateHomeProgress();notifyNexora('إنجاز تعليمي جديد','أكملت درس '+l.title+' في '+t.name);renderAchievements();renderCertificates();renderAcademy();$('academyFeedback').className='academy-feedback good';$('academyFeedback').textContent='ممتاز! كتبت الكود واجتزت التطبيق 🎉 الدرس التالي اتفتح. ارجع للقائمة واختاره.';
 }
-function academyNext(){let d=academyDone(academyTrack),t=codeTracks[academyTrack];if(!d.includes(academyLesson)){toast('لازم تنجح في التحدي الأول 🔒');return}if(academyLesson<t.lessons.length-1){academyLesson++;academyPracticeStarted=false;academyHintStep=0;sessionStorage.removeItem('nexora_editor_'+academyTrack+'_'+academyLesson);renderAcademy()}else{toast('برافو! أنهيت مسار '+t.name+' 🎉')}}
+function academyNext(){let d=academyDone(academyTrack),t=codeTracks[academyTrack];if(academyLesson<0){toast('اختار درس من القائمة');return}if(!d.includes(academyLesson)){toast('اكتب الكود واجتز التطبيق الأول 🔒');return}if(academyLesson<t.lessons.length-1){academyLesson++;academyPracticeStarted=false;renderAcademy()}else toast('برافو! أنهيت مسار '+t.name+' 🎉')}
 function academyPrev(){if(academyLesson>0){academyLesson--;academyPracticeStarted=false;renderAcademy()}}
 $('academyCode').addEventListener('input',saveAcademyEditor);
 $('webAcademy').addEventListener('click',e=>{if(e.target.id==='webAcademy')closeWebAcademy()});
