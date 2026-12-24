@@ -43,6 +43,8 @@
 .academy-task{border-right:3px solid #9276ff;padding:9px 12px;background:#7657ff12;border-radius:8px;color:#e5eaff;font-size:12px;line-height:1.9}
 .academy-editor-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}.academy-editor{width:100%;min-height:230px;resize:vertical;background:#070d18;color:#d7e5ff;border:1px solid #ffffff20;border-radius:12px;padding:14px;direction:ltr;text-align:left;font:13px/1.7 Consolas,Monaco,monospace;tab-size:2;outline:none}
 .academy-editor:focus{border-color:#8d72ff}.academy-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.academy-actions button{cursor:pointer}
+.academy-start-practice{margin-top:14px}.academy-deep{margin-top:15px;padding:14px;border:1px solid #ffffff18;background:#0b1424;border-radius:12px}.academy-deep h4{margin:0 0 8px;color:#bdb0ff;font-size:13px}.academy-deep p{font-size:12px;line-height:2;color:#d1dcef}.academy-deep code{direction:ltr;display:inline-block;background:#070d18;color:#7dd3fc;border-radius:6px;padding:3px 7px;font-family:Consolas,monospace}.academy-empty-tip{font-size:11px;color:#9ba9c5;margin:7px 0}.academy-editor{min-height:260px;font-size:14px;line-height:1.85}
+@media(max-width:760px){.academy-body{grid-template-columns:1fr}.academy-trackbar{gap:6px}.academy-track{padding:10px}.academy-track strong{font-size:12px}.academy-track small{font-size:9px}.academy-lessons{order:0}.academy-work{order:1}.web-academy{padding:7px}.academy-wrap{padding:12px}.academy-lesson{min-height:48px;padding:9px;font-size:10px}.academy-actions button,.academy-help-row button,.academy-next button{flex:1 1 135px;min-height:44px}.academy-editor{min-height:220px;font-size:13px}.academy-preview{height:190px}.academy-top-actions{flex-direction:row;flex-wrap:wrap}.academy-top-actions button{flex:1;min-height:42px}}
 .academy-preview{width:100%;height:230px;border:1px solid #ffffff20;border-radius:12px;background:white}
 .academy-feedback{padding:12px;border:1px solid #ffffff18;border-radius:10px;margin-top:10px;font-size:12px;line-height:1.8;color:#d8e5f9}
 .academy-feedback.good{border-color:#36bb8a;background:#1b8c5c16}.academy-feedback.bad{border-color:#e49b52;background:#a66b2418}
@@ -364,7 +366,7 @@ body.nexora-light-mode{--bg:#edf1f8;--surface:#fff;--surface2:#f3f5fb;--surface3
    <aside class="academy-lessons"><h3 id="academyLessonHeading">مراحل اللغة</h3><div id="academyLessonList"></div></aside>
    <main class="academy-work">
     <section class="academy-card" id="academyExplain"></section>
-    <section class="academy-card">
+    <section class="academy-card" id="academyPractice" style="display:none">
      <div class="academy-editor-head"><strong>⌨️ مساحة كتابة الكود</strong><span class="tag" id="academyLangTag">HTML</span></div>
      <div class="academy-task" id="academyTask"></div>
      <textarea class="academy-editor" id="academyCode" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
@@ -9865,7 +9867,7 @@ function academyGetHint(){let g=academyGuide();academyHintStep=Math.min(academyH
 function academyShowExample(){let g=academyGuide(),panel=$('academyHelpPanel');panel.hidden=false;panel.innerHTML='<b>📘 مثال محلول — افهمه ثم اكتبه بنفسك</b><p>استخدم المثال كمرجع. عرضه لا يجتاز الدرس تلقائيًا؛ لازم تكتب الحل في المحرر وتفحصه.</p><pre></pre>';panel.querySelector('pre').textContent=g.s}
 function academyExplainError(){let t=codeTracks[academyTrack],l=t.lessons[academyLesson],code=$('academyCode').value,missing=l.checks.filter(c=>!c.re.test(code));let panel=$('academyHelpPanel');panel.hidden=false;if(!code.trim()){panel.textContent='المحرر فارغ. ابدأ من المثال الموجود في بداية الدرس، واكتب أول عنصر أو قاعدة مطلوبة.';return}if(!missing.length){panel.textContent='الكود اجتاز فحص متطلبات هذا التحدي. اضغط «افحص إجابتي» لتسجيل الإنجاز.';return}panel.innerHTML='<b>🛠 خلينا نصلحها خطوة خطوة</b><ol>'+missing.map((m,i)=>'<li>'+escapeHTML(m.msg)+'</li>').join('')+'</ol><p>راجع اسم الوسم أو المحدد، ثم تأكد من أقواس الفتح والإغلاق وعلامات الاقتباس والفواصل المنقوطة عند الحاجة.</p>'}
 
-let academyTrack='html',academyLesson=0,academyPassed={};
+let academyTrack='html',academyLesson=0,academyPassed={},academyPracticeStarted=false;
 function academyProgressKey(track){return userKey('codequest_'+track)}
 function academyDone(track){return read(academyProgressKey(track),[])}
 function updateHomeProgress(){let total=0,done=0;Object.keys(codeTracks).forEach(id=>{total+=codeTracks[id].lessons.length;done+=academyDone(id).length});let pct=total?Math.round(done/total*100):0;if($('homeLearningProgress'))$('homeLearningProgress').style.width=pct+'%';if($('homeLearningLabel'))$('homeLearningLabel').textContent=done+' من '+total+' تحديات برمجية مكتملة ('+pct+'%)'}
@@ -9909,17 +9911,18 @@ function renderAcademy(){
  $('academyCode').placeholder='اكتب الكود هنا';
  $('academyLessonList').innerHTML=t.lessons.map((l,i)=>{let unlocked=i===0||done.includes(i-1),passed=done.includes(i);return `<button class="academy-lesson ${i===academyLesson?'active':''} ${unlocked?'':'locked'}" type="button" ${unlocked?'':'disabled'} onclick="selectAcademyLesson(${i})"><span class="num">${passed?'✓':i+1}</span><span>${l.title}</span></button>`}).join('');
  const l=t.lessons[academyLesson];
- $('academyExplain').innerHTML=`<span class="tag">المرحلة ${academyLesson+1} من ${t.lessons.length}</span><h3 style="margin-top:10px">${l.title}</h3><p>${l.about}</p><ul>${l.bullets.map(x=>`<li>${escapeHTML(x)}</li>`).join('')}</ul><p class="lesson-objective"><b>هدف الدرس:</b> افهم المفهوم، جرّب المثال، ثم أكمل التحدي العملي لتثبيت المهارة.</p>`;
+ $('academyExplain').innerHTML=`<span class="tag">الدرس ${academyLesson+1} من ${t.lessons.length}</span><h3 style="margin-top:10px">${l.title}</h3><p>${l.about}</p><ul>${l.bullets.map(x=>`<li>${escapeHTML(x)}</li>`).join('')}</ul><div class="academy-deep"><h4>📖 خلينا نفهم الدرس بالتفصيل</h4><p>${escapeHTML(l.about)} ${l.bullets.join(' ')}</p><p><b>طريقة التفكير:</b> اقرأ المثال الموجود في «مثال محلول» وافهم كل جزء، ثم حاول كتابته بنفسك. لا تنتقل للدرس التالي قبل ما تفهم الفكرة وتنجح في التدريب.</p><p><b>هدف الدرس:</b> فهم المفهوم، معرفة استخدامه، ثم تطبيقه عمليًا.</p></div><button class="btn primary academy-start-practice" type="button" onclick="academyStartPractice()">✅ فهمت الشرح، افتح محرر التطبيق</button>`;
  $('academyTask').textContent='🎯 التحدي العملي: '+l.task;
  $('academyLangTag').textContent=t.name;
- $('academyCode').value=sessionStorage.getItem('nexora_editor_'+academyTrack+'_'+academyLesson)??l.starter;
+ $('academyCode').value=sessionStorage.getItem('nexora_editor_'+academyTrack+'_'+academyLesson)??'';$('academyPractice').style.display=academyPracticeStarted?'block':'none';
  $('academyHelpPanel').hidden=true;academyHintStep=0;$('academyFeedback').className='academy-feedback';$('academyFeedback').textContent='اكتب الحل بنفسك ثم اضغط «افحص إجابتي». لن تُفتح المرحلة التالية إلا بعد اجتياز كل المطلوب.';
  $('academyNextBtn').textContent=done.includes(academyLesson)?(academyLesson===t.lessons.length-1?'اكتملت اللغة 🎉':'الدرس التالي ✓'):'الدرس التالي 🔒';
  $('academyNextBtn').disabled=!done.includes(academyLesson);
  runAcademyCode();
 }
-function switchAcademyTrack(id){academyTrack=id;academyLesson=0;academyHintStep=0;$('academyMainTitle').textContent='أكاديمية '+codeTracks[id].name;renderAcademy()}
-function selectAcademyLesson(i){let d=academyDone(academyTrack);if(i>0&&!d.includes(i-1)){toast('اجتز التحدي السابق أولًا 🔒');return}academyLesson=i;academyHintStep=0;renderAcademy()}
+function academyStartPractice(){academyPracticeStarted=true;$('academyPractice').style.display='block';$('academyCode').focus();toast('ابدأ التطبيق بنفسك ✍️')}
+function switchAcademyTrack(id){academyTrack=id;academyLesson=0;academyPracticeStarted=false;academyHintStep=0;$('academyMainTitle').textContent='أكاديمية '+codeTracks[id].name;renderAcademy()}
+function selectAcademyLesson(i){let d=academyDone(academyTrack);if(i>0&&!d.includes(i-1)){toast('اجتز التحدي السابق أولًا 🔒');return}academyLesson=i;academyPracticeStarted=false;academyHintStep=0;renderAcademy()}
 function saveAcademyEditor(){sessionStorage.setItem('nexora_editor_'+academyTrack+'_'+academyLesson,$('academyCode').value)}
 function resetAcademyCode(){$('academyCode').value=codeTracks[academyTrack].lessons[academyLesson].starter;saveAcademyEditor();runAcademyCode()}
 function runAcademyCode(){
@@ -9944,8 +9947,8 @@ function checkAcademyCode(){
  box.className='academy-feedback good';box.textContent='ممتاز! إجابتك صحيحة واجتزت التحدي 🎉 تم فتح الدرس التالي. شغّل الكود وشوف النتيجة، ثم اضغط «الدرس التالي».';
  renderAcademy();$('academyFeedback').className='academy-feedback good';$('academyFeedback').textContent='ممتاز! إجابتك صحيحة واجتزت التحدي 🎉 تم فتح الدرس التالي. شغّل الكود وشوف النتيجة، ثم اضغط «الدرس التالي».';
 }
-function academyNext(){let d=academyDone(academyTrack),t=codeTracks[academyTrack];if(!d.includes(academyLesson)){toast('لازم تنجح في التحدي الأول 🔒');return}if(academyLesson<t.lessons.length-1){academyLesson++;academyHintStep=0;renderAcademy()}else{toast('برافو! أنهيت مسار '+t.name+' 🎉')}}
-function academyPrev(){if(academyLesson>0){academyLesson--;renderAcademy()}}
+function academyNext(){let d=academyDone(academyTrack),t=codeTracks[academyTrack];if(!d.includes(academyLesson)){toast('لازم تنجح في التحدي الأول 🔒');return}if(academyLesson<t.lessons.length-1){academyLesson++;academyPracticeStarted=false;academyHintStep=0;sessionStorage.removeItem('nexora_editor_'+academyTrack+'_'+academyLesson);renderAcademy()}else{toast('برافو! أنهيت مسار '+t.name+' 🎉')}}
+function academyPrev(){if(academyLesson>0){academyLesson--;academyPracticeStarted=false;renderAcademy()}}
 $('academyCode').addEventListener('input',saveAcademyEditor);
 $('webAcademy').addEventListener('click',e=>{if(e.target.id==='webAcademy')closeWebAcademy()});
 
